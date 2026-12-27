@@ -1,6 +1,6 @@
 # Demo
 
-The video is `public/demo.mp4` (2 minutes 34 seconds, ElevenLabs narration). The script is `demo/script.json`; rebuild with `python -m demo.make_video`.
+The team records the demo. The script below and in `demo/script.json` is a starting point for it.
 
 | Scene | Shows |
 |---|---|

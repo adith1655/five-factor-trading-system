@@ -231,5 +231,5 @@ A factor "helped" if removing it lowers total return without reducing maximum dr
 | Working code with setup instructions | `src/`, `run.py`, `requirements.txt`, `README.md` |
 | Backtest report | `reports/BACKTEST.md` |
 | One page: design, limits, omissions, AI log | `PROPOSAL.md`, `reports/PROPOSAL.pdf`, `AI_LOG.md` |
-| Short demo | `public/demo.mp4`, script `demo/script.json`, notes `reports/DEMO.md` |
+| Short demo | recorded by the team, script `demo/script.json`, notes `reports/DEMO.md` |
 | Tests | `tests/`: no look-ahead, stop fills, sizing, insider filter |
