@@ -23,6 +23,7 @@ Tool: Claude Code. Date: 27 Dec 2026.
 ## Decided by AI (not by me)
 - `decision-maker` subagent: universe, factor formulas, market switch, entries, exits, stops, sizing, costs, 2% monthly target (reported only), 10% drawdown pause plus hard stop, test split and ablations. Rationale table in `docs/DESIGN.md`.
 - Proposed earlier by AI: the factor list, including the insider-disclosure factor.
+- The user states that insider buying and trading was also their own idea, which they had not mentioned when the AI proposed it. Recorded on their statement, made after the build.
 
 ## What AI got wrong / what I changed or rejected
 - AI began downloading the full dataset (4.1 GB zip, 21 GB unpacked) as first asked; I stopped it and asked for a way without downloading everything.

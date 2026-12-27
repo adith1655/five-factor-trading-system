@@ -21,7 +21,7 @@ ABOUT = {
     "Momentum": ("Weight 40%", "Price strength. Rising stocks may keep rising over the next few weeks."),
     "Volume surge": ("Weight 20%", "Unusual activity may signal news or attention that carries the move."),
     "Delivery %": ("Weight 20%", "More shares taken home may mean buyers intend to hold."),
-    "Insider buying": ("Weight 20%", "Own factor, proposed by AI: SEBI filings by promoters and directors may be priced slowly."),
+    "Insider buying": ("Weight 20%", "Own factor, also my idea (AI listed it first): SEBI filings by promoters and directors may be priced slowly."),
     "Foreign positioning": ("Sets 0, 5 or 10 slots", "Foreign cash flows and index futures may persist and move the market."),
 }
 
