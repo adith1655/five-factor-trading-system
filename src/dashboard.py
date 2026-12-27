@@ -1,23 +1,29 @@
-"""Write public/index.html, one self-contained page built from the files in reports/.
+"""Write web/src/data.json, the figures the dashboard shows, from the files in reports/.
 
     python -m src.dashboard
+    npm --prefix web run build
 """
 import json
-from html import escape
 
 import pandas as pd
 
-from .charts import chart, legend
 from .config import REPORT_DIR, ROOT, Config
 from .words import exit_reason, explain, stay_out
 
 CFG = Config()
-OUTPUT = ROOT / "public" / "index.html"
+OUTPUT = ROOT / "web" / "src" / "data.json"
 PERIOD_NAMES = {"test": "Unseen test", "validation": "Validation", "development": "Development"}
-STYLES = ["sys", "nifty", "equal"]
 FACTORS = [("Momentum", "No momentum"), ("Volume surge", "No volume"), ("Delivery %", "No delivery"),
            ("Insider buying", "No insider"), ("Foreign positioning", "No foreign positioning")]
 ACTIONS = ["BUY", "STAY OUT", "HOLD", "SELL"]
+VERDICT_WORDS = {"yes": "Helped", "unclear": "Unclear"}
+ABOUT = {
+    "Momentum": ("Weight 40%", "Price strength. Rising stocks may keep rising over the next few weeks."),
+    "Volume surge": ("Weight 20%", "Unusual activity may signal news or attention that carries the move."),
+    "Delivery %": ("Weight 20%", "More shares taken home may mean buyers intend to hold."),
+    "Insider buying": ("Weight 20%", "Own factor, proposed by AI: SEBI filings by promoters and directors may be priced slowly."),
+    "Foreign positioning": ("Sets 0, 5 or 10 slots", "Foreign cash flows and index futures may persist and move the market."),
+}
 
 
 def pct(x: float, digits: int = 1) -> str:
@@ -32,151 +38,104 @@ def day(text: str) -> str:
     return f"{pd.Timestamp(text):%d %b %Y}".lstrip("0")
 
 
-def table(head: list[str], rows: list[list], scroll: bool = False) -> str:
-    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
-    head_row = "".join(f"<th>{h}</th>" for h in head)
-    return (f'<div class="table{" tall" if scroll else ""}"><table><thead><tr>{head_row}</tr></thead>'
-            f"<tbody>{body}</tbody></table></div>")
-
-
-def fold(title: str, content: str) -> str:
-    return f"<details><summary>{title}</summary>{content}</details>"
-
-
-def curves(name: str) -> str:
-    equity = pd.read_csv(REPORT_DIR / f"equity_{name}.csv", index_col="date", parse_dates=True)
+def curves(name: str) -> list[dict]:
+    equity = pd.read_csv(REPORT_DIR / f"equity_{name}.csv", index_col="date")
     money = equity * CFG.capital / 100_000
-    falls = -(1 - equity[["System"]] / equity[["System"]].cummax().clip(lower=1.0))
-    names = list(equity.columns)
-    return (f"<h3>Value of Rs {CFG.capital / 100_000:.0f} lakh</h3>{legend(names, STYLES)}"
-            + chart(money, STYLES, "Account value against both benchmarks",
-                    lambda v, d=1: f"{v:.{d}f}L")
-            + "<h3>Drawdown: fall from the highest value so far</h3>"
-            + chart(falls, ["sys"], "System drawdown with the drawdown limit",
-                    pct, (-CFG.drawdown_limit, f"{CFG.drawdown_limit:.0%} limit")))
+    system = equity.iloc[:, 0]
+    fall = system / system.cummax().clip(lower=1.0) - 1
+    return [{"date": day(d), "system": round(a, 3), "nifty": round(b, 3), "equal": round(c, 3),
+             "drawdown": round(f * 100, 2)}
+            for d, (a, b, c), f in zip(money.index, money.itertuples(index=False), fall)]
 
 
-def summary(result: dict) -> str:
-    rows = [["<b>This system</b>", result["system"]]] + [[k, v] for k, v in result["benchmarks"].items()]
-    return table(["", "Return", "Per year", "Worst drawdown"],
-                 [[n, signed(s["return"]), signed(s["annual"]), pct(s["max_drawdown"])] for n, s in rows])
+def returns(result: dict) -> list[dict]:
+    rows = [["This system", result["system"]]] + list(result["benchmarks"].items())
+    return [{"name": n, "total": signed(s["return"]), "annual": signed(s["annual"]),
+             "drawdown": pct(s["max_drawdown"])} for n, s in rows]
 
 
-def targets(result: dict) -> str:
+def targets(result: dict) -> list[dict]:
     s, events = result["system"], dict((e, d) for d, e in result["limit_events"])
     met = round(s["months_at_target"] * s["months"])
-    hard = f"Hit on {day(events['hard_stop'])}; no trading after" if "hard_stop" in events else "Not hit"
     pause = f"; paused {day(events['drawdown_pause'])}" if "drawdown_pause" in events else ""
     rows = [
-        [f"Profit {CFG.monthly_target:.0%} a month", f"Met in {met} of {s['months']:.0f} months"],
+        [f"Profit {CFG.monthly_target:.0%} a month", f"Met in {met} of {s['months']:.0f} months",
+         "Missed" if met < s["months"] else "Met"],
         [f"Lose at most {CFG.risk_per_trade:.0%} per trade",
-         f"{s['over_limit']:.0f} of {s['trades']:.0f} trades lost more; worst {pct(s['worst_loss'], 2)}"],
-        [f"{CFG.drawdown_limit:.0%} drawdown trigger",
-         f"Drawdown reached {pct(s['max_drawdown'])}{pause}"],
-        [f"Hard stop at {1 - CFG.drawdown_limit:.0%} of starting money", hard],
-        ["Win rate", f"{pct(s['win_rate'])} of {s['trades']:.0f} trades"],
-        ["Average win / loss", f"{signed(s['avg_win'])} / {signed(s['avg_loss'])}"],
-        ["Trading costs paid", f"Rs {s['costs']:,.0f}"],
+         f"{s['over_limit']:.0f} of {s['trades']:.0f} trades lost more; worst {pct(s['worst_loss'], 2)}",
+         "Breached" if s["over_limit"] else "Met"],
+        [f"{CFG.drawdown_limit:.0%} drawdown trigger", f"Drawdown reached {pct(s['max_drawdown'])}{pause}",
+         "Breached" if s["max_drawdown"] > CFG.drawdown_limit else "Within"],
+        [f"Hard stop at {1 - CFG.drawdown_limit:.0%} of starting money",
+         f"Hit on {day(events['hard_stop'])}; no trading after" if "hard_stop" in events else "Not hit",
+         "Triggered" if "hard_stop" in events else "Not triggered"],
     ]
-    return table(["Target or limit", "Result"], rows)
+    return [{"target": a, "result": b, "status": c} for a, b, c in rows]
 
 
-def profit(result: dict) -> str:
-    years = table(["Year", "Profit (Rs)", "Return"], [list(r.values()) for r in result["years"]])
-    months = table(["Month", "Profit (Rs)", "Return", "Target met"],
-                   [list(r.values()) for r in result["months"]], scroll=True)
-    return years + fold("Profit by month", months)
+def statistics(result: dict) -> list[dict]:
+    s = result["system"]
+    return [{"label": "Win rate", "value": f"{pct(s['win_rate'])} of {s['trades']:.0f} trades"},
+            {"label": "Average win / loss", "value": f"{signed(s['avg_win'])} / {signed(s['avg_loss'])}"},
+            {"label": "Largest drawdown", "value": pct(s["max_drawdown"])},
+            {"label": "Trading costs paid", "value": f"Rs {s['costs']:,.0f}"}]
 
 
-def ablations(result: dict) -> str:
-    rows_by_run = result["ablations"]
+def runs(result: dict) -> tuple[list[dict], list[dict]]:
+    table = result["ablations"]
 
-    def cells(run):
-        s = rows_by_run[run]
-        return [signed(s["return"]), pct(s["max_drawdown"]), f"{s['trades']:.0f}"]
+    def row(label: str, key: str) -> dict:
+        on, off = table[key], table.get(f"{key}, limits off")
+        cells = {"run": label, "total": signed(on["return"]), "drawdown": pct(on["max_drawdown"]),
+                 "trades": f"{on['trades']:.0f}"}
+        if off:
+            cells.update(totalOff=signed(off["return"]), drawdownOff=pct(off["max_drawdown"]),
+                         tradesOff=f"{off['trades']:.0f}")
+        return cells
 
-    head = ["Run", "Return", "Drawdown", "Trades", "Return, limits off", "Drawdown, off", "Trades, off"]
-    runs = [("All five factors", "Full system")] + [(f"Without {f.lower()}", r) for f, r in FACTORS]
-    main = table(head, [[label] + cells(run) + cells(f"{run}, limits off") for label, run in runs])
-    extra = [k for k in rows_by_run
-             if not k.endswith(", limits off") and k not in [r for _, r in runs]]
-    others = table(["Other run", "Return", "Drawdown", "Trades"], [[k.rstrip("*")] + cells(k) for k in extra])
-    luck = result["random"]
-    note = (f"<p>Same rules with random scores ({luck['seeds']} tries): median {signed(luck['median'])}, "
-            f"from {signed(luck['min'])} to {signed(luck['max'])}. "
-            f"<b>The real score beat {luck['beaten']} of {luck['seeds']}.</b></p>")
-    return main + note + fold("Other runs (the FPI-only and FII-only rows are confounded by slot count)", others)
+    main = [("All five factors", "Full system")] + [(f"Without {f.lower()}", r) for f, r in FACTORS]
+    used = [key for _, key in main]
+    other = [k for k in table if not k.endswith(", limits off") and k not in used]
+    return [row(*pair) for pair in main], [row(k.rstrip("*"), k) for k in other]
 
 
-def trade_rows(data: pd.DataFrame) -> str:
-    rows = [[f"<b>{escape(t['symbol'])}</b><br>{day(t['entry_date'])} to {day(t['exit_date'])}",
-             f"{signed(t['return'])}<br>Rs {t['pnl']:,.0f}",
-             explain(t["entry_reason"]), exit_reason(t["exit_reason"])]
-            for t in data.to_dict("records")]
-    return table(["Stock and dates", "Result", "Why bought", "Why sold"], rows, scroll=True)
-
-
-def trades(name: str) -> str:
+def trades(name: str) -> tuple[list[dict], list[dict]]:
     data = pd.read_csv(REPORT_DIR / f"trades_{name}.csv")
-    over = data[data.loss_of_equity > CFG.risk_per_trade].sort_values("loss_of_equity", ascending=False)
-    rows = [[t["symbol"], day(t["exit_date"]), pct(t["loss_of_equity"], 2), signed(t["return"]),
-             exit_reason(t["exit_reason"])] for t in over.to_dict("records")]
-    return (f"<h3>Trades that lost more than {CFG.risk_per_trade:.0%} of the account</h3>"
-            f"<p>The stop-loss sells at the next available price, so a price that jumps past it loses more.</p>"
-            + table(["Stock", "Sold", "Loss of account", "Stock move", "Why sold"], rows)
-            + fold(f"All {len(data)} trades with reasons", trade_rows(data)))
+    rows = [{"id": i, "stock": t["symbol"], "held": f"{day(t['entry_date'])} to {day(t['exit_date'])}",
+             "move": signed(t["return"]), "profit": f"Rs {t['pnl']:,.0f}", "sold": exit_reason(t["exit_reason"]),
+             "bought": explain(t["entry_reason"]), "loss": pct(t["loss_of_equity"], 2),
+             "over": bool(t["loss_of_equity"] > CFG.risk_per_trade), "size": float(t["loss_of_equity"])}
+            for i, t in enumerate(data.to_dict("records"))]
+    over = sorted((r for r in rows if r["over"]), key=lambda r: -r["size"])
+    return rows, over
 
 
-def decisions(name: str) -> str:
+def decisions(name: str) -> dict:
     data = pd.read_csv(REPORT_DIR / f"decisions_{name}.csv").fillna("")
     kinds = data.groupby("date").action.nunique()
     date = kinds[kinds == kinds.max()].index[-1]
     today = data[data.date == date]
     picked = pd.concat([today[today.action == a].head(4) for a in ACTIONS])
-    rows = []
-    for _, d in picked.iterrows():
-        reason = stay_out(d.stay_out_reason) + ". " if d.stay_out_reason else ""
-        rows.append([f"<b>{d.action}</b>", escape(d.symbol), reason + explain(d.why)])
-    counts = ", ".join(f"{(today.action == a).sum()} {a}" for a in ACTIONS)
-    return (f"<h3>One day of decisions: {day(date)}</h3><p>Made at the close, filled at the next open. "
-            f"That day: {counts}. Up to four of each are shown. "
-            "Factor scores rank a stock against the others that day (0 to 1), so a high momentum score can "
-            "still mean a falling price.</p>"
-            + table(["Decision", "Stock", "Reason"], rows))
+    rows = [{"id": i, "action": d["action"], "stock": d["symbol"],
+             "reason": (stay_out(d["stay_out_reason"]) + ". " if d["stay_out_reason"] else "") + explain(d["why"])}
+            for i, d in enumerate(picked.to_dict("records"))]
+    return {"date": day(date), "rows": rows,
+            "counts": ", ".join(f"{(today.action == a).sum()} {a}" for a in ACTIONS)}
 
 
-def period(name: str, result: dict) -> str:
-    return (f'<section class="period" id="{name}"><h2>{PERIOD_NAMES[name]}: {day(result["start"])} to '
-            f'{day(result["end"])}</h2>' + summary(result) + curves(name)
-            + "<h3>Results against targets</h3>" + targets(result)
-            + "<h3>Profit by period</h3>" + profit(result)
-            + "<h3>Did each factor help? Remove one and rerun</h3>" + ablations(result)
-            + decisions(name) + trades(name) + "</section>")
-
-
-def verdict(results: dict) -> str:
-    test = results["test"]
-    system, (nifty, equal) = test["system"], test["benchmarks"].values()
-    stopped = next((day(d) for d, e in test["limit_events"] if e == "hard_stop"), None)
-    halt = f" The hard stop ended trading on {stopped}." if stopped else ""
-    luck = test["random"]
-    return (f'<h1>It lost {pct(-system["return"])} on unseen data.</h1>'
-            f"<p class=\"lead\">{day(test['start'])} to {day(test['end'])}. NIFTYBEES returned "
-            f"{signed(nifty['return'])} and an equal-weight basket {signed(equal['return'])} over the same days, "
-            f"both without costs.{halt} Its scores beat {luck['beaten']} of {luck['seeds']} random-score runs.</p>")
-
-
-def factor_verdicts(results: dict) -> str:
-    rows = results["verdicts"]
-    robust = [r["Factor"] for r in rows if r["Helped, limits on"] == r["Helped, limits off"] == "yes"]
-    only_on = [r["Factor"] for r in rows
-               if r["Helped, limits on"] == "yes" and r["Helped, limits off"] != "yes"]
-    text = f"{', '.join(robust)} passed both ways." if robust else "No factor passes robustly."
-    if only_on:
-        text += f" {', '.join(only_on)} helped with loss limits on only."
-    return (f"<h2>Factor verdicts</h2><p><b>{text}</b> A factor helped only if removing it lowered return "
-            "without reducing drawdown, in both validation and the unseen test.</p>"
-            + table(["Factor", "Helped, limits on", "Helped, limits off"], [list(r.values()) for r in rows]))
+def period(name: str, result: dict) -> dict:
+    main, other = runs(result)
+    every, over = trades(name)
+    halt = next((day(d) for d, e in result["limit_events"] if e == "hard_stop"), None)
+    luck = result["random"]
+    return {"id": name, "halt": halt, "label": PERIOD_NAMES[name], "range": f"{day(result['start'])} to {day(result['end'])}",
+            "returns": returns(result), "curve": curves(name), "targets": targets(result),
+            "statistics": statistics(result), "years": result["years"], "months": result["months"],
+            "runs": main, "otherRuns": other,
+            "luck": {"beaten": f"{luck['beaten']} of {luck['seeds']}", "low": signed(luck["min"]),
+                     "median": signed(luck["median"]), "high": signed(luck["max"]),
+                     "mine": signed(result["system"]["return"])},
+            "trades": every, "overLimit": over, "decisions": decisions(name)}
 
 
 def rules() -> str:
@@ -193,7 +152,7 @@ def rules() -> str:
         ["Costs", f"STT {c.stt:.2%} per side, exchange fees, stamp duty, Rs {c.dp_charge_sell} per sale, "
                   f"{c.slippage:.2%} slippage per side"],
     ]
-    return "<h2>Rules and risk limits</h2>" + table(["Rule", "Setting"], rows)
+    return rows
 
 
 def limits(results: dict) -> str:
@@ -211,84 +170,44 @@ def limits(results: dict) -> str:
         "The stock universe uses trailing data only; source coverage unverified.",
         "One short test period, daily bars only, and prices not checked against NSE records.",
     ]
-    return "<h2>Read before trusting these numbers</h2><ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+    return items
 
 
-STYLE = """
-:root{--ink:#14171a;--soft:#5b636b;--line:#e3e6e9;--accent:#1d4ed8}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:920px;margin:auto;padding:32px 16px 64px}
-h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
-h2{font-size:22px;margin:48px 0 12px}
-h3{font-size:17px;margin:32px 0 8px}
-.lead{font-size:18px;color:var(--soft);margin:0}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:32px}
-nav button{font:inherit;background:none;border:0;border-bottom:3px solid transparent;padding:10px;color:var(--soft);cursor:pointer}
-nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
-.table{overflow-x:auto;margin:8px 0}
-.tall{max-height:460px;overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;vertical-align:top;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)}
-th{color:var(--soft);font-weight:600;background:#fff;position:sticky;top:0}
-summary{cursor:pointer;color:var(--accent);margin:10px 0}
-.chart{display:grid;grid-template-columns:44px minmax(0,1fr);margin:8px 0;font-size:12px;color:var(--soft)}
-.y,.plot{position:relative;height:260px}
-.y span{position:absolute;right:8px;transform:translateY(-50%)}
-.x{grid-column:2;display:flex;justify-content:space-between;padding-top:6px}
-.plot svg{width:100%;height:100%;overflow:visible;display:block}
-.plot em{position:absolute;right:0;transform:translateY(-120%);font-style:normal;color:var(--ink)}
-.cross,.tip{position:absolute;display:none;pointer-events:none}
-.cross{top:0;bottom:0;border-left:1px solid var(--soft)}
-.tip{top:0;background:#fff;border:1px solid var(--line);padding:6px 8px;color:var(--ink);white-space:nowrap}
-svg polyline,svg path{fill:none;vector-effect:non-scaling-stroke}
-.grid{stroke:var(--line)}
-.limit{stroke:var(--ink);stroke-dasharray:6 4}
-.sys{stroke:var(--accent);stroke-width:2.2}
-.nifty{stroke:#4b5258;stroke-width:1.4}
-.equal{stroke:#8a929a;stroke-width:1.4;stroke-dasharray:5 3}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0}
-.legend svg{width:24px;height:8px;margin-right:6px}
-footer{margin-top:48px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--soft)}
-a{color:var(--accent)}
-"""
-
-SCRIPT = """
-const sections=[...document.querySelectorAll('.period')],buttons=[...document.querySelectorAll('nav button')];
-function show(id){sections.forEach(s=>s.hidden=s.id!==id);buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
-buttons.forEach(b=>b.onclick=()=>show(b.dataset.id));show('test');
-document.querySelectorAll('.chart').forEach(c=>{
-const data=JSON.parse(c.querySelector('script').textContent),plot=c.querySelector('.plot'),
-cross=c.querySelector('.cross'),tip=c.querySelector('.tip');
-plot.onpointermove=e=>{const box=plot.getBoundingClientRect(),
-f=Math.min(1,Math.max(0,(e.clientX-box.left)/box.width)),i=Math.round(f*(data.d.length-1));
-cross.style.display=tip.style.display='block';cross.style.left=f*100+'%';
-tip.innerHTML='<b>'+data.d[i]+'</b>'+data.s.map(s=>'<br>'+s[0].replace(' (no costs)','')+': '+s[1][i]).join('');
-tip.style.left=f<.5?f*100+2+'%':'auto';tip.style.right=f<.5?'auto':(1-f)*100+2+'%'};
-plot.onpointerleave=()=>cross.style.display=tip.style.display='none'});
-"""
-
-CREDIT = ('<footer><p><a href="reel.mp4">Watch the 42-second reel</a> | <a href="PROPOSAL.pdf">Read the one-page proposal</a></p>'
-          'Data: <a href="https://www.kaggle.com/datasets/timontunes/nse-india-adjusted-equity-panel">'
-          "NSE India Adjusted Equity Panel</a> by timontunes, CC BY-NC 4.0 (non-commercial). "
-          "Historical simulation only, no real money. Not investment advice.</footer>")
-
-
-def page(results: dict) -> str:
-    nav = "".join(f'<button data-id="{k}">{v}</button>' for k, v in PERIOD_NAMES.items())
-    body = (verdict(results) + f"<nav>{nav}</nav>"
-            + "".join(period(name, results[name]) for name in PERIOD_NAMES)
-            + factor_verdicts(results) + rules() + limits(results) + CREDIT)
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>5-factor trading system: backtest</title><style>{STYLE}</style></head>"
-            f"<body><main>{body}</main><script>{SCRIPT}</script></body></html>")
+def data(results: dict) -> dict:
+    test = results["test"]
+    system, (nifty, equal) = test["system"], test["benchmarks"].values()
+    luck = test["random"]
+    stopped = next((day(d) for d, e in test["limit_events"] if e == "hard_stop"), None)
+    verdicts = []
+    for row in results["verdicts"]:
+        factor, on, off = list(row.values())[:3]
+        role, why = ABOUT[factor]
+        verdicts.append({"factor": factor, "role": role, "why": why, "custom": factor == "Insider buying",
+                         "on": VERDICT_WORDS.get(on, on), "off": VERDICT_WORDS.get(off, off)})
+    return {
+        "hero": {"headline": f"It lost {pct(-system['return'])} on unseen data.",
+                 "detail": f"{day(test['start'])} to {day(test['end'])}."
+                           + (f" The hard stop ended trading on {stopped}." if stopped else "")
+                           + " No clear evidence the scores are better than chance."},
+        "tiles": [
+            {"label": "This system", "value": signed(system["return"]), "note": "Unseen test, after costs"},
+            {"label": "NIFTYBEES", "value": signed(nifty["return"]), "note": "Buy and hold, no costs"},
+            {"label": "Equal-weight universe", "value": signed(equal["return"]), "note": "No costs"},
+            {"label": "Worst drawdown", "value": pct(system["max_drawdown"]),
+             "note": f"Trigger at {CFG.drawdown_limit:.0%}"},
+            {"label": "Random runs beaten", "value": f"{luck['beaten']} of {luck['seeds']}",
+             "note": "Same rules, random scores"},
+        ],
+        "periods": [period(name, results[name]) for name in PERIOD_NAMES],
+        "verdicts": verdicts,
+        "rules": [{"rule": a, "setting": b} for a, b in rules()],
+        "caveats": limits(results),
+    }
 
 
 def main():
     results = json.loads((REPORT_DIR / "results.json").read_text(encoding="utf-8"))
-    OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(page(results), encoding="utf-8")
+    OUTPUT.write_text(json.dumps(data(results), separators=(",", ":")), encoding="utf-8")
     print(f"{OUTPUT} ({OUTPUT.stat().st_size / 1024:.0f} KB)")
 
 

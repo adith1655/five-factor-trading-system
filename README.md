@@ -29,12 +29,21 @@ python run.py
 
 This reports all three periods. `python run.py --demo 2023-06-30` prints one day's decisions with reasons.
 
-Rebuild the dashboard and the one-page proposal from the report files (the PDF needs Microsoft Edge):
+Rebuild the dashboard from the report files (Node 20 or newer). The first command writes `web/src/data.json`, the last writes the site into `public/`, which is committed because Vercel serves it without a build step:
 
 ```powershell
 python -m src.dashboard
+npm --prefix web ci
+npm --prefix web run build
+```
+
+Rebuild the one-page proposal (needs Microsoft Edge):
+
+```powershell
 python -m src.proposal
 ```
+
+The dashboard is React with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) design system and Recharts, in `web/src/App.jsx`.
 
 Code: `src/config.py` (every number), `src/data.py` (factors), `src/engine.py` (decisions and fills), `src/report.py` (metrics and ablations).
 

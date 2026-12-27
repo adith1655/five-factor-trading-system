@@ -69,3 +69,16 @@ The user asked for a short social-style ad in place of the look of the first vid
 - Rejected: opening on the +56.9% development figure (reads as a profit claim) and a video built only around the random-score comparison (too narrow).
 - The user removed the generated 2 to 3 minute walkthrough and will record their own.
 - Built with HyperFrames; voice, music and sound effects generated with ElevenLabs through Composio. All figures are read from `reports/`.
+
+## Dashboard redesign
+The user rejected the first page as a plain printout. `decision-maker` chose an institutional fund tear sheet: navy header, sticky section bar with period switch, summary tiles, panels, monthly heatmap, factor cards, a random-score range bar, light theme.
+- Rejected: sidebar (wastes phone width), dark theme (brief asks for white), a chart library (page must stay self-contained), leading with the development return, any invented company name or logo.
+- Numbers, rules and caveats are unchanged.
+
+## Dashboard rebuilt with Astryx
+The user asked for a proper UI using the Astryx design system, accessible and more polished. The page is now a React app built to static files; Recharts draws the charts, replacing the hand-made SVG and the self-contained single file.
+- `decision-maker` asked for: each factor's role and reason on its card, the insider factor marked as custom, "Helped/Unclear" verdicts, a "not the unseen test" banner on other periods, a neutral headline card, and the 7 April 2025 halt marked on both charts. All applied.
+- Phone check found table words breaking letter by letter and a header taking a quarter of the screen; columns got minimum widths and the section links are hidden on phones.
+- The old SVG chart module and the old demo video generator were removed.
+- Audit: the backtest rerun from the raw data gave identical results, and returns, drawdowns, trade counts, win rates and monthly target counts matched a separate recomputation from the report files.
+- `decision-maker` said three of the four 3 April 2025 buys hit stops; the trade file shows all four did.
