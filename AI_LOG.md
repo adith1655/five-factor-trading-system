@@ -1,0 +1,64 @@
+# AI log
+
+Tool: Claude Code. Date: 27 Dec 2026.
+
+## Used AI for
+- Writing all the code, tests, design rules and reports.
+- Building the dashboard, demo slides and video, with ElevenLabs narration generated through Composio.
+- Finding datasets on Kaggle and comparing them.
+- Downloading the NSE India Adjusted Equity Panel files, virus-scanning them (Microsoft Defender) and running basic quality checks.
+- Proposing factors and design options.
+
+## Decisions I made
+- Six factors (the brief says five).
+- Stopped the full 21 GB dataset download.
+- Typical holding time: 5 to 20 days (AI had recommended the same).
+- Decision engine: weighted score (AI had recommended it over a rule checklist and a machine learning model).
+- Asked for a README recording the work.
+- Momentum is the stock factor I trust most.
+- Maximum loss per trade: 1% of capital (AI had recommended the same).
+
+- Delegated all remaining design decisions to an AI subagent, and asked for a second read-only AI subagent to review the design before coding.
+
+## Decided by AI (not by me)
+- `decision-maker` subagent: universe, factor formulas, market switch, entries, exits, stops, sizing, costs, 2% monthly target (reported only), 10% drawdown pause plus hard stop, test split and ablations. Rationale table in `docs/DESIGN.md`.
+- Proposed earlier by AI: the factor list, including the insider-disclosure factor.
+
+## What AI got wrong / what I changed or rejected
+- AI began downloading the full dataset (4.1 GB zip, 21 GB unpacked) as first asked; I stopped it and asked for a way without downloading everything.
+- The decision-maker's design exited a held stock at the last close before an unexplained price break, which is look-ahead. The reviewer subagent caught it; changed to exit at the next open for gaps and unexplained breaks.
+- The reviewer also found: no reason given per factor, missing submission items, a drawdown-ratio test that misleads with negative returns, and undefined fill details. All added to the design.
+- The system, designed by AI around my choices, made money in development (+56.9%) but lost in validation (-7.1%) and the unseen test (-11.8%). Nothing was tuned afterwards. Rules were not changed after the test; it was later rerun only to confirm identical trades.
+
+## Later change of mine
+- Asked for exactly five factors (replacing my earlier six), a UI, proposal, demo, GitHub repo, free hosting, and a four-agent workflow (`ceo`, `decision-maker`, `designer`, `reviewer`).
+
+## Agent disagreements and `ceo` rulings
+| Point | Raised by | Ruling |
+|---|---|---|
+| Reach five factors without tuning | decision-maker | Group FPI and FII into "foreign positioning"; no trade changes. AI chose the method. |
+| Extra hard stop at 90% of capital | decision-maker | Kept and disclosed. It is an AI addition; removing it after seeing the test would be tuning. |
+| "Only insider helped" | reviewer | True with limits on only; say so. |
+| Drawdown passed 10% | reviewer | It is a trigger, not a cap; state 10.9%, 14.7%, 12.3%. |
+| SELL and HOLD not logged | reviewer | Log them; do not log stocks outside the top 20. |
+| `run.py` could overwrite the report without the test | reviewer | Remove the `--final` flag and always run all periods. |
+| Factor names hard-coded in three files | reviewer | Left as is (ceo override). |
+
+## Rejected ideas
+- Removing or loosening the hard stop, or adding a pause-only variant after seeing the test.
+- Retuning weights, or dropping momentum because ablations favoured removal.
+- Acting on the 2% monthly target.
+- Logging every stock outside the top 20.
+- Refactoring factor names into one place.
+- Changing how the higher-slippage run sizes positions.
+- Keeping a second one-page summary beside `PROPOSAL.md`.
+
+## Code changes after the test
+Comments removed, SELL and HOLD logging added, labels changed and `run.py` simplified. Rules unchanged. The rerun gave identical trades in all three periods.
+
+
+## `ceo` final check
+- Override: sign-off withheld until the AI-use list included the dashboard, demo and narration.
+- Override: narration changed from "filed with the securities regulator", which was inaccurate.
+- Rejected: further cleanup of README working notes (not scored).
+- Rejected: any rule or parameter change (the test has been seen).

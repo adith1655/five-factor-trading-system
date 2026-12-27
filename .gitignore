@@ -1,0 +1,8 @@
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.claude/settings.local.json
+Dumroo-Hackathon-1-Trading-Decision-System.pdf
+demo/demo.mp4
