@@ -62,3 +62,10 @@ Comments removed, SELL and HOLD logging added, labels changed and `run.py` simpl
 - Override: narration changed from "filed with the securities regulator", which was inaccurate.
 - Rejected: further cleanup of README working notes (not scored).
 - Rejected: any rule or parameter change (the test has been seen).
+
+## Demo reel
+The user asked for a short social-style ad in place of the look of the first video.
+- `decision-maker` proposed three storylines and picked "This bot lost money", so a viewer who leaves early or watches muted cannot think it makes money.
+- Rejected: opening on the +56.9% development figure (reads as a profit claim) and a video built only around the random-score comparison (too narrow).
+- Kept: the 2 to 3 minute walkthrough, because the brief asks for that length. The reel is an extra.
+- Built with HyperFrames; voice, music and sound effects generated with ElevenLabs through Composio. All figures are read from `reports/`.

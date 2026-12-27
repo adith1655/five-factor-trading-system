@@ -268,7 +268,7 @@ tip.style.left=f<.5?f*100+2+'%':'auto';tip.style.right=f<.5?'auto':(1-f)*100+2+'
 plot.onpointerleave=()=>cross.style.display=tip.style.display='none'});
 """
 
-CREDIT = ('<footer><p><a href="demo.mp4">Watch the demo</a> | <a href="PROPOSAL.pdf">Read the one-page proposal</a></p>'
+CREDIT = ('<footer><p><a href="reel.mp4">Watch the 42-second reel</a> | <a href="demo.mp4">Watch the demo</a> | <a href="PROPOSAL.pdf">Read the one-page proposal</a></p>'
           'Data: <a href="https://www.kaggle.com/datasets/timontunes/nse-india-adjusted-equity-panel">'
           "NSE India Adjusted Equity Panel</a> by timontunes, CC BY-NC 4.0 (non-commercial). "
           "Historical simulation only, no real money. Not investment advice.</footer>")

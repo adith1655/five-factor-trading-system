@@ -87,3 +87,5 @@ To get them again, download each file from
 - Choose stocks by past trading value, not today's index members.
 
 See [AI_LOG.md](AI_LOG.md) for how AI was used.
+
+The 42-second reel is `public/reel.mp4`; its source is `demo/reel/` (`python demo/reel/build.py`, then `npx hyperframes render` in that folder).
