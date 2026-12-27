@@ -86,4 +86,10 @@ The user asked for a proper UI using the Astryx design system, accessible and mo
 
 ## Demo video and README
 
-AI replaced the 42-second reel with a 16:9 demo video and rewrote the README around dashboard screenshots, at the user's request. The video is kept out of the repository.
+AI replaced the 42-second reel with a 16:9 demo video and rewrote the README around dashboard screenshots, at the user's request. The video is in `docs/demo.mp4`.
+
+## PENTALGO name and landing page
+
+The user chose the name PENTALGO and asked for a landing page and a logo. AI designed both: a pentagon with one corner per factor, placed before the report.
+
+At the user's request AI replaced the blue accent with an emerald, amber and violet palette, built as an Astryx theme and checked for contrast and colour-blind separation.

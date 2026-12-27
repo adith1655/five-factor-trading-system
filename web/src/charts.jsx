@@ -3,7 +3,7 @@ import {
   ReferenceLine, ResponsiveContainer,
 } from 'recharts';
 
-const SYSTEM = 'var(--color-data-categorical-blue)';
+const SYSTEM = 'var(--color-data-categorical-green)';
 
 const OTHERS = [
   {key: 'nifty', name: 'NIFTYBEES buy and hold', color: 'var(--color-data-categorical-orange)'},

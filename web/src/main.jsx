@@ -3,8 +3,11 @@ import {createRoot} from 'react-dom/client';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
+import '@fontsource/unbounded/latin-800.css';
 import {Theme} from '@astryxdesign/core/theme';
-import {themes, defaultThemeSlug} from './astryx-themes';
+import './astryx-themes';
+import './pentalgo.css';
+import {pentalgoTheme} from './pentalgo';
 import App from './App';
 
 const STORAGE_KEY = 'dashboard-mode';
@@ -29,7 +32,7 @@ function Root() {
     }
   }, [mode]);
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+    <Theme theme={pentalgoTheme} mode={mode}>
       <App mode={mode} onToggleMode={() => setMode(current => (current === 'dark' ? 'light' : 'dark'))} />
     </Theme>
   );

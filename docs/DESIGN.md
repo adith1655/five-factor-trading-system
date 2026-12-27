@@ -1,4 +1,4 @@
-# Design: rules for the trading system
+# PENTALGO design: rules for the trading system
 
 Written by the AI decision-maker agent before any strategy return was computed. Section 1 separates what the user decided from AI proposals the user accepted. Everything else is an AI decision and can be overridden. All numbers are defaults that have not been optimised.
 
@@ -231,5 +231,5 @@ A factor "helped" if removing it lowers total return without reducing maximum dr
 | Working code with setup instructions | `src/`, `run.py`, `requirements.txt`, `README.md` |
 | Backtest report | `reports/BACKTEST.md` |
 | One page: design, limits, omissions, AI log | `PROPOSAL.md`, `reports/PROPOSAL.pdf`, `AI_LOG.md` |
-| Short demo | 16:9 video submitted separately, script in `reports/DEMO.md` |
+| Short demo | 16:9 video in `docs/demo.mp4`, script in `reports/DEMO.md` |
 | Tests | `tests/`: no look-ahead, stop fills, sizing, insider filter |

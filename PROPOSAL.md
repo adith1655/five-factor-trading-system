@@ -1,4 +1,4 @@
-# Five-factor trading system: it lost money on unseen data
+# PENTALGO, a five-factor trading system: it lost money on unseen data
 
 **Verdict.** On data kept unseen until the final test (2025 to 13 October 2026) the system lost 11.8%. It did worse than NIFTYBEES (-2.4%) and an equal-weight basket (+5.4%), and its scores beat only 9 of 20 random-score runs.
 

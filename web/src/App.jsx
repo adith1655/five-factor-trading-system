@@ -5,6 +5,7 @@ import {TopNav} from '@astryxdesign/core/TopNav';
 import {SideNav, SideNavItem} from '@astryxdesign/core/SideNav';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
+import {Link} from '@astryxdesign/core/Link';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -17,6 +18,8 @@ import {
 } from '@heroicons/react/24/outline';
 import {Factors, Overview, Performance, Rules, Trades} from './views';
 import {VIEWS, findTarget, searchSource} from './search';
+import {Logo} from './brand';
+import {Landing} from './landing';
 import data from './data.json';
 
 const VIEW_ICONS = {
@@ -31,7 +34,7 @@ const WITH_PERIOD = ['performance', 'factors', 'trades'];
 
 const viewFromHash = () => {
   const id = window.location.hash.slice(1);
-  return VIEWS.some(view => view.id === id) ? id : 'overview';
+  return VIEWS.some(view => view.id === id) ? id : 'home';
 };
 
 export default function App({mode, onToggleMode}) {
@@ -42,7 +45,8 @@ export default function App({mode, onToggleMode}) {
   const [isSearching, setSearching] = useState(false);
   const isPhone = useMediaQuery('(max-width: 640px)');
   const period = data.periods.find(entry => entry.id === periodId);
-  const title = VIEWS.find(entry => entry.id === view).label;
+  const isHome = view === 'home';
+  const title = VIEWS.find(entry => entry.id === view)?.label;
 
   const chooseRef = useRef(null);
 
@@ -111,12 +115,17 @@ export default function App({mode, onToggleMode}) {
 
   return (
     <AppShell
+      key={isHome ? 'home' : 'report'}
       height="fill"
       contentPadding={isPhone ? 3 : 6}
       topNav={
         <TopNav
           label="Main"
-          heading={<Text weight="bold">Five-Factor System</Text>}
+          heading={
+            <Link href="#home" label="PENTALGO home" isStandalone>
+              <Logo height={isPhone ? 20 : 26} />
+            </Link>
+          }
           endContent={
             <HStack gap={2} vAlign="center">
               {isPhone ? (
@@ -134,14 +143,15 @@ export default function App({mode, onToggleMode}) {
           }
         />
       }
-      sideNav={
+      sideNav={isHome ? undefined : (
         <SideNav>
           {VIEWS.map(entry => (
             <SideNavItem key={entry.id} label={entry.label} icon={VIEW_ICONS[entry.id]}
               isSelected={view === entry.id} onClick={() => { setStock(''); open(entry.id); }} />
           ))}
         </SideNav>
-      }>
+      )}>
+      {isHome ? <Landing /> : (
       <VStack gap={5} id="page-top">
         <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
           <VStack gap={1}>
@@ -171,6 +181,7 @@ export default function App({mode, onToggleMode}) {
         {view === 'trades' ? <Trades period={period} stock={stock} onStockChange={setStock} /> : null}
         {view === 'rules' ? <Rules focus={focus} /> : null}
       </VStack>
+      )}
       <CommandPalette
         isOpen={isSearching}
         onOpenChange={setSearching}

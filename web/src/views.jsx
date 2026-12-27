@@ -55,7 +55,7 @@ export function Overview({focus}) {
       <Panel title="Results against targets and limits">
         <Table data={test.targets} idKey="target" columns={targetColumns} />
       </Panel>
-      <Banner status="info" title={data.caveats[0]} endContent={<Link href="#rules">All caveats</Link>} />
+      <Banner status="warning" title={data.caveats[0]} endContent={<Link href="#rules">All caveats</Link>} />
     </VStack>
   );
 }
@@ -127,7 +127,7 @@ export function Factors({period, focus}) {
       <Grid columns={{minWidth: 250, repeat: 'fit'}} gap={3}>
         {data.verdicts.map((verdict, index) => (
           <Card key={verdict.factor} padding={4} id={`factor-${index}`}
-            variant={focus === `factor-${index}` ? 'blue' : 'default'}>
+            variant={focus === `factor-${index}` ? 'green' : 'default'}>
             <VStack gap={3}>
               <VStack gap={2}>
                 <Heading level={3} accessibilityLevel={2}>{verdict.factor}</Heading>
@@ -242,7 +242,7 @@ export function Rules({focus}) {
       <Panel title="Read before trusting these numbers">
         <VStack gap={2}>
           {data.caveats.map((text, index) => (
-            <Banner key={text} id={`caveat-${index}`} status={focus === `caveat-${index}` ? 'warning' : 'info'}
+            <Banner key={text} id={`caveat-${index}`} status={focus === `caveat-${index}` ? 'success' : 'warning'}
               title={text} />
           ))}
         </VStack>

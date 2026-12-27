@@ -9,7 +9,7 @@ import {proportional} from '@astryxdesign/core/Table';
 
 const TONES = {
   Met: 'green', Within: 'green', 'Not triggered': 'green', Helped: 'green', BUY: 'green',
-  Missed: 'red', Breached: 'red', Triggered: 'red', SELL: 'red', HOLD: 'blue',
+  Missed: 'red', Breached: 'red', Triggered: 'red', SELL: 'red', HOLD: 'yellow',
 };
 
 const WIDE = {name: 200, result: 220, target: 200, reason: 260, run: 180, held: 180, rule: 130, setting: 280, bought: 220, sold: 140, stock: 120};
@@ -43,7 +43,7 @@ export const reasonColumn = (key, header, isOpen) =>
 
 export function Panel({id, isFocused, title, note, children}) {
   return (
-    <Card padding={5} id={id} variant={isFocused ? 'blue' : 'default'}>
+    <Card padding={5} id={id} variant={isFocused ? 'green' : 'default'}>
       <VStack gap={4}>
         <VStack gap={1}>
           <Heading level={3} accessibilityLevel={2}>{title}</Heading>
@@ -57,7 +57,7 @@ export function Panel({id, isFocused, title, note, children}) {
 
 export function Stat({id, isFocused, label, value, note, icon, variant, children}) {
   return (
-    <Card padding={4} id={id} variant={isFocused ? 'blue' : variant ?? 'default'}>
+    <Card padding={4} id={id} variant={isFocused ? 'green' : variant ?? 'default'}>
       <VStack gap={2}>
         <HStack gap={2} hAlign="between" vAlign="center">
           <Text type="supporting" color="secondary">{label}</Text>

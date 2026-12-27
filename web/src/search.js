@@ -26,6 +26,7 @@ function stockItems(period) {
 }
 
 const START = [
+  item('view-home', 'Go to', 'PENTALGO home', 'Landing page', {view: 'home'}),
   ...VIEWS.map(view => item(`view-${view.id}`, 'Go to', view.label, view.about, {view: view.id})),
   item('action-theme', 'Actions', 'Switch light or dark mode', 'Theme', {toggle: true}, 'dark light theme mode'),
 ];

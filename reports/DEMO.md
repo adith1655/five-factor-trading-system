@@ -1,6 +1,6 @@
-# Demo
+# PENTALGO demo
 
-The demo is a 16:9, 1 minute 44 second video, submitted separately and not stored in this repository. It was built by AI from screenshots of the dashboard, with an ElevenLabs voice.
+The demo is a 16:9, 1 minute 44 second video, stored at [docs/demo.mp4](../docs/demo.mp4). It was recorded before the project was named PENTALGO. It was built by AI from screenshots of the dashboard, with an ElevenLabs voice.
 
 | Scene | Narration |
 |---|---|
