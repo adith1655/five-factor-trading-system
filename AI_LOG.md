@@ -82,3 +82,14 @@ The user asked for a proper UI using the Astryx design system, accessible and mo
 - The old SVG chart module and the old demo video generator were removed.
 - Audit: the backtest rerun from the raw data gave identical results, and returns, drawdowns, trade counts, win rates and monthly target counts matched a separate recomputation from the report files.
 - `decision-maker` said three of the four 3 April 2025 buys hit stops; the trade file shows all four did.
+
+## Dashboard views, dark mode and search
+
+Asked for by the user: more use of 21st.dev, a dark mode, and a search bar. Design decisions below were made by the `decision-maker` agent and built by AI.
+
+- Five views with a side menu instead of one long page, so each question has its own place. Rejected: top tabs, a separate search page.
+- Search (Ctrl+K) over stocks, factors, rules, caveats and headline numbers, using the design system's command palette. Rejected: adding a fuzzy search library.
+- Light by default with a remembered dark mode. Red and green are used only for results, and a loss is not styled as a success.
+- This reverses the earlier decision against a sidebar and dark theme, at the user's request. No trading rule or result changed.
+- 21st.dev was used for layout references only; no code was copied: [App Dashboard Layout](https://21st.dev/@shadcnstore/components/app-1) by shadcnstore (side menu, stat cards, filled line chart), [Finance Dashboard Workspace](https://21st.dev/@wrapcoders/components/finance-dashboard-workspace) by wrapcoders (stat cards with sparklines), [Command Palette](https://21st.dev/@vovalopuh13/components/command-palette) by vovalopuh13 (grouped search). `21st check` on the five UI files: 0 findings.
+- Found in testing and fixed: Enter did not open the top search result, pages opened part-scrolled, and the decisions table was unreadable on a phone.

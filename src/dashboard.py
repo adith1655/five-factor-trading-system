@@ -197,6 +197,7 @@ def data(results: dict) -> dict:
              "note": f"Trigger at {CFG.drawdown_limit:.0%}"},
             {"label": "Random runs beaten", "value": f"{luck['beaten']} of {luck['seeds']}",
              "note": "Same rules, random scores"},
+            {"label": "Win rate", "value": pct(system["win_rate"]), "note": f"Across {system['trades']:.0f} trades"},
         ],
         "periods": [period(name, results[name]) for name in PERIOD_NAMES],
         "verdicts": verdicts,
