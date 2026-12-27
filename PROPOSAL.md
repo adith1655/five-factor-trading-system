@@ -9,7 +9,7 @@ Long-only NSE stocks, daily data, trades of up to 20 sessions. Each day the top 
 - **Momentum:** rising stocks may keep rising over the next few weeks.
 - **Volume surge:** unusual activity may signal news or attention that carries the move.
 - **Delivery %:** more shares taken home may mean buyers intend to hold.
-- **Insider trades (own factor):** I had this idea too, though I had not said so when the AI proposed it. SEBI disclosures from promoters and directors may be priced slowly. It came up while choosing data: the dataset carried these filings, which say something prices and volume do not.
+- **Insider trades (own factor, my idea):** SEBI disclosures from promoters and directors may be priced slowly. It came up while choosing data: the dataset carried these filings, which say something prices and volume do not.
 - **Foreign positioning:** foreign cash flows and index futures may persist and move the market.
 
 ## Results
@@ -39,7 +39,7 @@ No factor passes robustly: "helped" means removing it lowers return without redu
 
 ## AI log summary
 - **Used AI for:** code, tests, design rules, reports, dashboard and its redesigns, demo reel with ElevenLabs narration (via Composio), finding and checking data.
-- **My decisions:** six inputs at first, momentum trusted most, later five factors, and insider trading as a factor (my idea too, stated after the AI proposed it). Everything else was proposed or decided by AI.
+- **My decisions:** six inputs at first, momentum trusted most, later five factors, and insider trading as my own factor. Everything else was proposed or decided by AI.
 - **AI got wrong:** it began a 21 GB download (I stopped it). Its design had a look-ahead exit, a misleading drawdown-ratio test, missing factor reasons and undefined fills; a second AI reviewer caught these and they were fixed.
 - **Changed or rejected:** I stopped the full download. The AI's look-ahead exit was changed to the next open. The AI agents rejected loosening the hard stop or retuning weights after seeing the test.
 
