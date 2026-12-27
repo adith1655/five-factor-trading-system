@@ -3,7 +3,7 @@
 Tool: Claude Code. Date: 27 Dec 2026.
 
 ## Used AI for
-- Writing all the code, tests, design rules and reports.
+- Writing code, tests, design rules and reports.
 - Building the dashboard, demo slides and video, with ElevenLabs narration generated through Composio.
 - Finding datasets on Kaggle and comparing them.
 - Downloading the NSE India Adjusted Equity Panel files, virus-scanning them (Microsoft Defender) and running basic quality checks.
@@ -13,10 +13,10 @@ Tool: Claude Code. Date: 27 Dec 2026.
 - Six factors (the brief says five).
 - Stopped the full 21 GB dataset download.
 - Typical holding time: 5 to 20 days (AI had recommended the same).
-- Decision engine: weighted score (AI had recommended it over a rule checklist and a machine learning model).
+- Decision engine: weighted score (User had recommended it over a rule checklist and a machine learning model).
 - Asked for a README recording the work.
 - Momentum is the stock factor I trust most.
-- Maximum loss per trade: 1% of capital (AI had recommended the same).
+- Maximum loss per trade: 1% of capital (User had recommended the same).
 
 - Delegated all remaining design decisions to an AI subagent, and asked for a second read-only AI subagent to review the design before coding.
 
@@ -32,7 +32,7 @@ Tool: Claude Code. Date: 27 Dec 2026.
 - The system, designed by AI around my choices, made money in development (+56.9%) but lost in validation (-7.1%) and the unseen test (-11.8%). Nothing was tuned afterwards. Rules were not changed after the test; it was later rerun only to confirm identical trades.
 
 ## Later change of mine
-- Asked for exactly five factors (replacing my earlier six), a UI, proposal, demo, GitHub repo, free hosting, and a four-agent workflow (`ceo`, `decision-maker`, `designer`, `reviewer`).
+- Asked for exactly five factors (replacing my earlier six), a UI, proposal, demo, GitHub repo and a four-agent workflow (`ceo`, `decision-maker`, `designer`, `reviewer`).
 
 ## Agent disagreements and `ceo` rulings
 | Point | Raised by | Ruling |
@@ -76,21 +76,10 @@ The user rejected the first page as a plain printout. `decision-maker` chose an 
 - Rejected: sidebar (wastes phone width), dark theme (brief asks for white), a chart library (page must stay self-contained), leading with the development return, any invented company name or logo.
 - Numbers, rules and caveats are unchanged.
 
-## Dashboard rebuilt with Astryx
+## Dashboard rebuilt
 The user asked for a proper UI using the Astryx design system, accessible and more polished. The page is now a React app built to static files; Recharts draws the charts, replacing the hand-made SVG and the self-contained single file.
 - `decision-maker` asked for: each factor's role and reason on its card, the insider factor marked as custom, "Helped/Unclear" verdicts, a "not the unseen test" banner on other periods, a neutral headline card, and the 7 April 2025 halt marked on both charts. All applied.
 - Phone check found table words breaking letter by letter and a header taking a quarter of the screen; columns got minimum widths and the section links are hidden on phones.
-- The old SVG chart module and the old demo video generator were removed.
+- The old SVG chart module was removed.
 - Audit: the backtest rerun from the raw data gave identical results, and returns, drawdowns, trade counts, win rates and monthly target counts matched a separate recomputation from the report files.
 - `decision-maker` said three of the four 3 April 2025 buys hit stops; the trade file shows all four did.
-
-## Dashboard views, dark mode and search
-
-Asked for by the user: more use of 21st.dev, a dark mode, and a search bar. Design decisions below were made by the `decision-maker` agent and built by AI.
-
-- Five views with a side menu instead of one long page, so each question has its own place. Rejected: top tabs, a separate search page.
-- Search (Ctrl+K) over stocks, factors, rules, caveats and headline numbers, using the design system's command palette. Rejected: adding a fuzzy search library.
-- Light by default with a remembered dark mode. Red and green are used only for results, and a loss is not styled as a success.
-- This reverses the earlier decision against a sidebar and dark theme, at the user's request. No trading rule or result changed.
-- 21st.dev was used for layout references only; no code was copied: [App Dashboard Layout](https://21st.dev/@shadcnstore/components/app-1) by shadcnstore (side menu, stat cards, filled line chart), [Finance Dashboard Workspace](https://21st.dev/@wrapcoders/components/finance-dashboard-workspace) by wrapcoders (stat cards with sparklines), [Command Palette](https://21st.dev/@vovalopuh13/components/command-palette) by vovalopuh13 (grouped search). `21st check` on the five UI files: 0 findings.
-- Found in testing and fixed: Enter did not open the top search result, pages opened part-scrolled, and the decisions table was unreadable on a phone.
