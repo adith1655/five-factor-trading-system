@@ -6,9 +6,5 @@ __pycache__/
 .claude/settings.local.json
 Dumroo-Hackathon-1-Trading-Decision-System.pdf
 demo/demo.mp4
-demo/reel/.hyperframes/
-demo/reel/node_modules/
-demo/reel/snapshots/
-demo/reel/renders/
 web/node_modules/
 demo/
