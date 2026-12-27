@@ -83,3 +83,7 @@ The user asked for a proper UI using the Astryx design system, accessible and mo
 - The old SVG chart module was removed.
 - Audit: the backtest rerun from the raw data gave identical results, and returns, drawdowns, trade counts, win rates and monthly target counts matched a separate recomputation from the report files.
 - `decision-maker` said three of the four 3 April 2025 buys hit stops; the trade file shows all four did.
+
+## Demo video and README
+
+AI replaced the 42-second reel with a 16:9 demo video and rewrote the README around dashboard screenshots, at the user's request. The video is kept out of the repository.

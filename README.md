@@ -1,6 +1,52 @@
-# 5-Factor Trading Decision System (Dumroo Hackathon 2026, Problem 1)
+# Five-Factor Trading Decision System
 
-Status: built and backtested. **The system lost money on unseen data** (-11.8%, 2025 to October 2026). See [PROPOSAL.md](PROPOSAL.md) (PDF: [reports/PROPOSAL.pdf](reports/PROPOSAL.pdf)), [reports/BACKTEST.md](reports/BACKTEST.md) and the dashboard [public/index.html](public/index.html).
+Dumroo Hackathon 2026, Problem 1. A long-only NSE stock system that weighs five factors, decides buy, sell, hold or stay out with a logged reason, and is backtested with costs.
+
+**It lost 11.8% on unseen data** (2025 to 13 October 2026). This page says so first because the testing is the point. Historical simulation only, no real money, not investment advice.
+
+**[Open the live dashboard](https://five-factor-trading-system.vercel.app)** · [One-page proposal](reports/PROPOSAL.pdf) · [Backtest report](reports/BACKTEST.md) · [Design rules](docs/DESIGN.md) · [AI log](AI_LOG.md)
+
+<img src="docs/screenshots/overview.png" alt="Overview: the unseen test result, comparisons and risk figures" width="100%">
+
+## Results
+
+| Period | System | NIFTYBEES | Equal weight | Worst drawdown | Win rate | Months at 2% |
+|---|---|---|---|---|---|---|
+| Unseen test, 2025 to 2026 | **-11.8%** | -2.4% | +5.4% | 12.3% | 34.4% | 0 of 22 |
+| Validation, 2024 | -7.1% | +10.0% | +24.2% | 14.7% | 45.5% | 2 of 12 |
+| Development, 2021 to 2023 | +56.9% | +40.1% | +67.4% | 10.9% | 48.5% | 11 of 29 |
+
+No factor passed robustly, and in the unseen test the real score beat 9 of 20 random-score runs.
+
+## How it decides
+
+```mermaid
+flowchart LR
+  A[Daily NSE data] --> B[Score the top 500 stocks<br/>momentum 40, volume 20,<br/>delivery 20, insider 20]
+  F[Foreign positioning] --> C[0, 5 or 10 open positions]
+  B --> D{Top 20 and rising trend?}
+  C --> D
+  D -->|yes, slot free| E[BUY at the next open]
+  D -->|no| G[STAY OUT, reason logged]
+  E --> H[HOLD 5 to 20 sessions]
+  H --> I[SELL: stop, rank or time]
+```
+
+Risk: size for a 1% loss per trade, a stop of 2.5 times ATR, a 10% drawdown pause and a hard stop at 90% of the starting money. Gaps can break the 1% limit, and did.
+
+## The dashboard
+
+| Performance | Factors |
+|---|---|
+| <img src="docs/screenshots/performance.png" alt="Returns, statistics and period switch" width="100%"> | <img src="docs/screenshots/factors.png" alt="Five factor cards with verdicts" width="100%"> |
+| **Trades with their reasons** | **Remove one factor, and skill or luck** |
+| <img src="docs/screenshots/trades.png" alt="Decisions for one day with reasons" width="100%"> | <img src="docs/screenshots/evidence.png" alt="Ablation table and random-score runs" width="100%"> |
+| **Targets and limits** | **Search with Ctrl+K** |
+| <img src="docs/screenshots/targets.png" alt="Results against targets and limits" width="100%"> | <img src="docs/screenshots/search.png" alt="Search palette finding the insider factor" width="100%"> |
+| **Dark mode** | **Rules and caveats** |
+| <img src="docs/screenshots/overview-dark.png" alt="Overview in dark mode" width="100%"> | <img src="docs/screenshots/rules.png" alt="Rules the system follows" width="100%"> |
+
+<p align="center"><img src="docs/screenshots/phone.png" alt="Overview on a phone" width="260">&nbsp;&nbsp;&nbsp;<img src="docs/screenshots/phone-dark.png" alt="Factors on a phone in dark mode" width="260"></p>
 
 ## Setup
 Python 3.11 or newer.
@@ -43,11 +89,11 @@ Rebuild the one-page proposal (needs Microsoft Edge):
 python -m src.proposal
 ```
 
-The dashboard is React with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) design system and Recharts, in `web/src/App.jsx`.
+The dashboard is React with the [Astryx](https://www.npmjs.com/package/@astryxdesign/core) design system and Recharts, in `web/src/`.
 
 Code: `src/config.py` (every number), `src/data.py` (factors), `src/engine.py` (decisions and fills), `src/report.py` (metrics and ablations).
 
-## Decisions
+## Factors and decisions
 The user first chose to keep six factors and trusts momentum most, then asked for exactly five. The user accepted AI proposals for NSE daily data, a 5 to 20 day holding time, a weighted score and a 1% maximum loss per trade, and delegated the remaining choices to AI subagents.
 
 | # | Factor | Level | File | Hypothesis |
@@ -97,4 +143,4 @@ To get them again, download each file from
 
 See [AI_LOG.md](AI_LOG.md) for how AI was used.
 
-The 42-second reel is `public/reel.mp4`; its source is `demo/reel/` (`python demo/reel/build.py`, then `npx hyperframes render` in that folder).
+See [AI_LOG.md](AI_LOG.md) for how AI was used.

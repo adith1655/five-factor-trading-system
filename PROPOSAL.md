@@ -38,7 +38,7 @@ No factor passes robustly: "helped" means removing it lowers return without redu
 - Fitted weights and parameter search: too little history, high risk of overfitting.
 
 ## AI log summary
-- **Used AI for:** code, tests, design rules, reports, dashboard and its redesigns, demo reel with ElevenLabs narration (via Composio), finding and checking data.
+- **Used AI for:** code, tests, design rules, reports, dashboard and its redesigns, demo video with ElevenLabs narration (via Composio), finding and checking data.
 - **My decisions:** six inputs at first, momentum trusted most, later five factors, and insider trading as my own factor. Everything else was proposed or decided by AI.
 - **AI got wrong:** it began a 21 GB download (I stopped it). Its design had a look-ahead exit, a misleading drawdown-ratio test, missing factor reasons and undefined fills; a second AI reviewer caught these and they were fixed.
 - **Changed or rejected:** I stopped the full download. The AI's look-ahead exit was changed to the next open. The AI agents rejected loosening the hard stop or retuning weights after seeing the test.

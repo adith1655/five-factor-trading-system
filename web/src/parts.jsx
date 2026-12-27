@@ -72,5 +72,5 @@ export function Stat({id, isFocused, label, value, note, icon, variant, children
 }
 
 export function Stats({children}) {
-  return <Grid columns={{minWidth: 160, repeat: 'fit'}} gap={3}>{children}</Grid>;
+  return <Grid columns={{minWidth: 160, max: 3, repeat: 'fit'}} gap={3}>{children}</Grid>;
 }
