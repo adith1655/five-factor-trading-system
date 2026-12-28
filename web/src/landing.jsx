@@ -4,7 +4,9 @@ import {Text, Heading} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
 import {Button} from '@astryxdesign/core/Button';
 import {Link} from '@astryxdesign/core/Link';
-import {Wordmark, corner, pentagon} from './brand';
+import {MediaTheme} from '@astryxdesign/core/theme';
+import {corner, pentagon} from './brand';
+import {EquityChart} from './charts';
 import data from './data.json';
 
 const ACCENT = 'var(--color-data-categorical-green)';
@@ -50,22 +52,54 @@ function FactorPentagon() {
   );
 }
 
+const HEADLINE = {fontFamily: "'Unbounded', sans-serif", fontSize: 'clamp(30px, 5.2vw, 68px)', lineHeight: 1.12};
+
+function Hero() {
+  const test = data.periods.find(period => period.id === 'test');
+  return (
+    <VStack gap={3}>
+      <MediaTheme mode="dark">
+        <Card padding={8} style={{background: 'var(--color-hero)', border: 0}}>
+          <Grid columns={{minWidth: 320, max: 2}} gap={8} align="end">
+            <Heading level={1} style={HEADLINE}>
+              We tested it.<br />It lost {test.returns[0].total.replace('-', '')}.
+            </Heading>
+            <VStack gap={4}>
+              <Text type="large" textWrap="pretty">
+                Five factors decide whether to buy, sell or stay out of NSE stocks. On data it had never seen,
+                simply holding the index did better, so do not trade it.
+              </Text>
+              <HStack gap={3} wrap="wrap">
+                <Button label="See why it failed" variant="primary" size="lg" href="#overview" />
+                <Button label="See its decisions" variant="secondary" size="lg" href="#decisions" />
+              </HStack>
+            </VStack>
+          </Grid>
+        </Card>
+      </MediaTheme>
+      <Card padding={5}>
+        <VStack gap={3}>
+          <Heading level={2}>What Rs 10 lakh became on unseen data</Heading>
+          <EquityChart curve={test.curve} halt={test.halt} height={360} />
+        </VStack>
+      </Card>
+    </VStack>
+  );
+}
+
 export function Landing() {
   const results = [...data.periods].reverse();
   return (
     <VStack gap={10} id="page-top">
+      <Hero />
       <Grid columns={{minWidth: 340, max: 2}} gap={8} align="center">
-        <VStack gap={5}>
-          <Wordmark />
-          <Heading level={1} type="display-3" textWrap="balance">Five factors. One decision. Every reason on record.</Heading>
+        <VStack gap={3}>
+          <Heading level={2}>Five factors, one decision</Heading>
           <Text type="large" color="secondary" textWrap="pretty">
-            A trading decision system for NSE stocks, backtested with costs. It lost 11.8% on unseen data, and
-            the report shows exactly why you should not trade it.
+            Four scores rank the stocks. Foreign money sets how many the system may hold. Pick a corner to see
+            whether that factor helped.
           </Text>
-          <HStack gap={3} wrap="wrap">
-            <Button label="Open the report" variant="primary" size="lg" href="#overview" />
-            <Button label="Read the one-page proposal" variant="secondary" size="lg" href="PROPOSAL.pdf" />
-          </HStack>
+          <Link href="PROPOSAL.pdf">Read the one-page proposal</Link>
         </VStack>
         <FactorPentagon />
       </Grid>

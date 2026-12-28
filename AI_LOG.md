@@ -93,3 +93,5 @@ AI replaced the 42-second reel with a 16:9 demo video and rewrote the README aro
 The user chose the name PENTALGO and asked for a landing page and a logo. AI designed both: a pentagon with one corner per factor, placed before the report.
 
 At the user's request AI replaced the blue accent with an emerald, amber and violet palette, built as an Astryx theme and checked for contrast and colour-blind separation.
+
+AI drew three UI directions. The user picked the verdict-first landing page plus the decision screen, and AI built them.

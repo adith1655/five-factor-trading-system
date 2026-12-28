@@ -32,10 +32,10 @@ const haltLine = halt =>
       label={{value: `Trading halted ${halt}`, position: 'insideBottomLeft', ...AXIS}} />
   ) : null;
 
-export function EquityChart({curve, halt}) {
+export function EquityChart({curve, halt, height = 340}) {
   const ticks = evenTicks(curve);
   return (
-    <ResponsiveContainer width="100%" height={340}>
+    <ResponsiveContainer width="100%" height={height}>
       <ComposedChart data={curve} accessibilityLayer margin={{top: 8, right: 12, left: 0, bottom: 0}}>
         <defs>
           <linearGradient id="system-fill" x1="0" y1="0" x2="0" y2="1">

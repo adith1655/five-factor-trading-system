@@ -3,6 +3,7 @@ import data from './data.json';
 const LIMIT_PER_GROUP = 6;
 
 export const VIEWS = [
+  {id: 'decisions', label: 'Decisions', about: 'Buy, sell and stay-out calls with reasons'},
   {id: 'overview', label: 'Overview', about: 'Headline result, targets and limits'},
   {id: 'performance', label: 'Performance', about: 'Returns, drawdown, monthly results'},
   {id: 'factors', label: 'Factors', about: 'Five factors, ablations, luck test'},
@@ -22,7 +23,8 @@ function stockItems(period) {
   period.decisions.rows.forEach(row => trades.set(row.stock, trades.get(row.stock) ?? 0));
   return [...trades].map(([stock, count]) =>
     item(`stock-${period.id}-${stock}`, 'Stocks', `${stock} (${period.label})`,
-      count ? `${count} trade${count > 1 ? 's' : ''}` : 'Decision only', {view: 'trades', period: period.id, stock}));
+      count ? `${count} trade${count > 1 ? 's' : ''}` : 'Decision only',
+      {view: count ? 'trades' : 'decisions', period: period.id, stock}));
 }
 
 const START = [

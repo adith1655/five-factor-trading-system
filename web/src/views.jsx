@@ -5,7 +5,6 @@ import {Card} from '@astryxdesign/core/Card';
 import {Link} from '@astryxdesign/core/Link';
 import {Table} from '@astryxdesign/core/Table';
 import {Token} from '@astryxdesign/core/Token';
-import {Divider} from '@astryxdesign/core/Divider';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -171,35 +170,15 @@ export function Factors({period, focus}) {
 export function Trades({period, stock, onStockChange}) {
   const wanted = stock.trim().toUpperCase();
   const match = rows => (wanted ? rows.filter(row => row.stock.toUpperCase().includes(wanted)) : rows);
-  const decisions = match(period.decisions.rows);
   const trades = match(period.trades);
   const overLimit = match(period.overLimit);
   return (
     <VStack gap={5}>
       <TextInput label="Filter by stock" placeholder="Type a symbol, for example AVANTIFEED" value={stock}
         onChange={onStockChange} hasClear />
-      {wanted && !trades.length && !decisions.length ? (
-        <EmptyState title={`No trades or decisions match "${stock}" in ${period.label.toLowerCase()}`}
+      {wanted && !trades.length ? (
+        <EmptyState title={`No trades match "${stock}" in ${period.label.toLowerCase()}`}
           description="Try another period or clear the filter." />
-      ) : null}
-      {decisions.length ? (
-        <Panel title={`One day of decisions: ${period.decisions.date}`}
-          note={`Made at the close, filled at the next open. That day: ${period.decisions.counts}. Up to four of each are shown.`}>
-          <VStack gap={3}>
-            {decisions.map((row, index) => (
-              <VStack key={row.id} gap={3}>
-                {index ? <Divider /> : null}
-                <VStack gap={1}>
-                  <HStack gap={2} vAlign="center">
-                    <Token size="sm" color={tone(row.action)} label={row.action} />
-                    <Text weight="semibold">{row.stock}</Text>
-                  </HStack>
-                  <Text type="supporting" color="secondary">{row.reason}</Text>
-                </VStack>
-              </VStack>
-            ))}
-          </VStack>
-        </Panel>
       ) : null}
       {overLimit.length ? (
         <Panel title="Trades that lost more than 1% of the account"

@@ -14,15 +14,17 @@ import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/Segment
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {
   HomeIcon, ChartBarIcon, AdjustmentsHorizontalIcon, ArrowsRightLeftIcon, ShieldCheckIcon,
-  MagnifyingGlassIcon, MoonIcon, SunIcon, DocumentTextIcon,
+  MagnifyingGlassIcon, MoonIcon, SunIcon, DocumentTextIcon, ScaleIcon,
 } from '@heroicons/react/24/outline';
 import {Factors, Overview, Performance, Rules, Trades} from './views';
 import {VIEWS, findTarget, searchSource} from './search';
 import {Logo} from './brand';
 import {Landing} from './landing';
+import {Decisions} from './decisions';
 import data from './data.json';
 
 const VIEW_ICONS = {
+  decisions: ScaleIcon,
   overview: HomeIcon,
   performance: ChartBarIcon,
   factors: AdjustmentsHorizontalIcon,
@@ -30,7 +32,7 @@ const VIEW_ICONS = {
   rules: ShieldCheckIcon,
 };
 
-const WITH_PERIOD = ['performance', 'factors', 'trades'];
+const WITH_PERIOD = ['decisions', 'performance', 'factors', 'trades'];
 
 const viewFromHash = () => {
   const id = window.location.hash.slice(1);
@@ -175,6 +177,7 @@ export default function App({mode, onToggleMode}) {
         {WITH_PERIOD.includes(view) && periodId !== 'test' ? (
           <Banner status="warning" title={`${period.label} data, not the unseen test.`} />
         ) : null}
+        {view === 'decisions' ? <Decisions key={periodId + stock} period={period} stock={stock} /> : null}
         {view === 'overview' ? <Overview focus={focus} /> : null}
         {view === 'performance' ? <Performance period={period} /> : null}
         {view === 'factors' ? <Factors period={period} focus={focus} /> : null}

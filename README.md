@@ -8,13 +8,13 @@ Dumroo Hackathon 2026, Problem 1. A long-only NSE stock system that weighs five 
 
 **[Open the live site](https://five-factor-trading-system.vercel.app)** · [Demo video](docs/demo.mp4) · [One-page proposal](reports/PROPOSAL.pdf) · [Backtest report](reports/BACKTEST.md) · [Design rules](docs/DESIGN.md) · [AI log](AI_LOG.md)
 
-<img src="docs/screenshots/landing.png" alt="PENTALGO landing page with the five factors on a pentagon" width="100%">
+<img src="docs/screenshots/landing.png" alt="PENTALGO landing page: the unseen test result and the value chart" width="100%">
 
 <img src="docs/screenshots/landing-dark.png" alt="The landing page in dark mode" width="100%">
 
 ## Watch the demo
 
-1 minute 44 seconds. Click the picture to open the video. It was recorded before the project was named PENTALGO, so the screens show the earlier name.
+1 minute 44 seconds. Click the picture to open the video. It was recorded before the project was named PENTALGO and redesigned, so the screens differ from the live site.
 
 <a href="docs/demo.mp4"><img src="docs/screenshots/video.png" alt="Play the demo video" width="100%"></a>
 
@@ -49,6 +49,8 @@ flowchart LR
 Risk: size for a 1% loss per trade, a stop of 2.5 times ATR, a 10% drawdown pause and a hard stop at 90% of the starting money. Gaps can break the 1% limit, and did.
 
 ## More of the dashboard
+
+<img src="docs/screenshots/decisions.png" alt="Decisions: buy, sell, hold and stay-out calls with factor scores and reasons" width="100%">
 
 | Performance | Factors |
 |---|---|

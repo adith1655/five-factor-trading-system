@@ -33,14 +33,3 @@ export function Logo({height = 28}) {
     </svg>
   );
 }
-
-export function Wordmark() {
-  return (
-    <svg width="100%" viewBox="0 0 560 84" role="img" aria-label="PENTALGO" style={{display: 'block', maxWidth: 560}}>
-      <text x="0" y="68" fontFamily={DISPLAY} fontWeight="800" fontSize="66" textLength="556"
-        lengthAdjust="spacingAndGlyphs" fill={INK}>
-        PENT<tspan fill={ACCENT}>ALGO</tspan>
-      </text>
-    </svg>
-  );
-}

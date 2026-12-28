@@ -4,6 +4,7 @@
     npm --prefix web run build
 """
 import json
+import re
 
 import pandas as pd
 
@@ -110,6 +111,13 @@ def trades(name: str) -> tuple[list[dict], list[dict]]:
     return rows, over
 
 
+def scores(why: str) -> list[float] | None:
+    found = re.search(r"momentum=([\d.]+) volume=([\d.]+) delivery=([\d.]+) insider=([\d.]+).*positioning (\d)/2", why)
+    if not found:
+        return None
+    return [float(found[i]) for i in range(1, 5)] + [int(found[5]) / 2]
+
+
 def decisions(name: str) -> dict:
     data = pd.read_csv(REPORT_DIR / f"decisions_{name}.csv").fillna("")
     kinds = data.groupby("date").action.nunique()
@@ -117,7 +125,9 @@ def decisions(name: str) -> dict:
     today = data[data.date == date]
     picked = pd.concat([today[today.action == a].head(4) for a in ACTIONS])
     rows = [{"id": i, "action": d["action"], "stock": d["symbol"],
-             "reason": (stay_out(d["stay_out_reason"]) + ". " if d["stay_out_reason"] else "") + explain(d["why"])}
+             "reason": (stay_out(d["stay_out_reason"]) + ". " if d["stay_out_reason"] else "") + explain(d["why"]),
+             "note": stay_out(d["stay_out_reason"]) if d["stay_out_reason"] else explain(d["why"]).split(" Momentum")[0],
+             "scores": scores(d["why"])}
             for i, d in enumerate(picked.to_dict("records"))]
     return {"date": day(date), "rows": rows,
             "counts": ", ".join(f"{(today.action == a).sum()} {a}" for a in ACTIONS)}
