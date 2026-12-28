@@ -52,7 +52,7 @@ function FactorPentagon() {
   );
 }
 
-const HEADLINE = {fontFamily: "'Unbounded', sans-serif", fontSize: 'clamp(30px, 5.2vw, 68px)', lineHeight: 1.12};
+const HEADLINE = {fontFamily: "'Unbounded', sans-serif", fontSize: 'clamp(30px, 4vw, 62px)', lineHeight: 1.12};
 
 function Hero() {
   const test = data.periods.find(period => period.id === 'test');

@@ -54,7 +54,7 @@ function Radar({scores}) {
 export function Decisions({period, stock}) {
   const {rows, date, counts} = period.decisions;
   const [picked, setPicked] = useState(null);
-  const isPhone = useMediaQuery('(max-width: 640px)');
+  const isStacked = useMediaQuery('(max-width: 900px)');
   const selected = rows.find(row => row.id === picked) ?? rows.find(row => row.stock === stock) ?? rows[0];
   return (
     <VStack gap={4}>
@@ -62,14 +62,14 @@ export function Decisions({period, stock}) {
         What the system did on {date}, decided at the close and filled at the next open. That day: {counts}. Up to
         four of each are shown. Bars are momentum, volume, delivery, insider and foreign scores.
       </Text>
-      <Grid columns={{minWidth: 340, max: 2}} gap={4} align="start">
+      <Grid columns={{minWidth: 260, max: 2}} gap={4} align="start">
         <Card padding={2}>
           <List hasDividers>
             {rows.map(row => (
               <ListItem key={row.id} label={row.stock} isSelected={row.id === selected.id}
                 onClick={() => {
                   setPicked(row.id);
-                  if (isPhone) document.getElementById('why')?.scrollIntoView({behavior: 'smooth'});
+                  if (isStacked) document.getElementById('why')?.scrollIntoView({behavior: 'smooth'});
                 }}
                 startContent={<Token color={color(row.action)} label={VERBS[row.action]} />}
                 description={<Text type="supporting" color="secondary">{row.note}</Text>}
