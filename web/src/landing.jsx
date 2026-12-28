@@ -7,6 +7,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {MediaTheme} from '@astryxdesign/core/theme';
 import {corner, pentagon} from './brand';
 import {EquityChart} from './charts';
+import {Replay} from './replay';
 import data from './data.json';
 
 const ACCENT = 'var(--color-data-categorical-green)';
@@ -77,6 +78,7 @@ function Hero() {
           </Grid>
         </Card>
       </MediaTheme>
+      <Replay period={test} />
       <Card padding={5}>
         <VStack gap={3}>
           <Heading level={2}>What Rs 10 lakh became on unseen data</Heading>

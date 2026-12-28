@@ -95,3 +95,5 @@ The user chose the name PENTALGO and asked for a landing page and a logo. AI des
 At the user's request AI replaced the blue accent with an emerald, amber and violet palette, built as an Astryx theme and checked for contrast and colour-blind separation.
 
 AI drew three UI directions. The user picked the verdict-first landing page plus the decision screen, and AI built them.
+
+The user shared a friend's site as a UI reference. AI took two ideas, a day-by-day replay and factor contribution bars, and built them from this project's own data with its own design and wording.

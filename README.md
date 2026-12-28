@@ -50,6 +50,10 @@ Risk: size for a 1% loss per trade, a stop of 2.5 times ATR, a 10% drawdown paus
 
 ## More of the dashboard
 
+<img src="docs/screenshots/replay.png" alt="Replay of the unseen test day by day with each buy and sell" width="100%">
+
+<img src="docs/screenshots/factor-bars.png" alt="What each factor added to the return, with loss limits on and off" width="100%">
+
 <img src="docs/screenshots/decisions.png" alt="Decisions: buy, sell, hold and stay-out calls with factor scores and reasons" width="100%">
 
 | Performance | Factors |

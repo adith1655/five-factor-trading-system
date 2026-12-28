@@ -133,13 +133,27 @@ def decisions(name: str) -> dict:
             "counts": ", ".join(f"{(today.action == a).sum()} {a}" for a in ACTIONS)}
 
 
+def replay(name: str, curve: list[dict], halt: str | None) -> list[dict]:
+    data = pd.read_csv(REPORT_DIR / f"decisions_{name}.csv")
+    data["day"] = data.date.map(day)
+    by_day = {d: g for d, g in data.groupby("day", sort=False)}
+    dates = [row["date"] for row in curve]
+    last = dates.index(halt) + 1 if halt else len(dates) - 1
+    names = lambda g, action: g[g.action == action].symbol.tolist()
+    return [{"date": row["date"], "system": row["system"], "nifty": row["nifty"],
+             "buys": names(g, "BUY"), "sells": names(g, "SELL"), "holds": int((g.action == "HOLD").sum())}
+            for row in curve[: last + 1] for g in [by_day.get(row["date"], data.iloc[:0])]]
+
+
 def period(name: str, result: dict) -> dict:
     main, other = runs(result)
     every, over = trades(name)
     halt = next((day(d) for d, e in result["limit_events"] if e == "hard_stop"), None)
     luck = result["random"]
+    curve = curves(name)
     return {"id": name, "halt": halt, "label": PERIOD_NAMES[name], "range": f"{day(result['start'])} to {day(result['end'])}",
-            "returns": returns(result), "curve": curves(name), "targets": targets(result),
+            "returns": returns(result), "curve": curve, "targets": targets(result),
+            "replay": replay(name, curve, halt) if name == "test" else [],
             "statistics": statistics(result), "years": result["years"], "months": result["months"],
             "runs": main, "otherRuns": other,
             "luck": {"beaten": f"{luck['beaten']} of {luck['seeds']}", "low": signed(luck["min"]),

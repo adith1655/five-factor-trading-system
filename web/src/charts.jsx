@@ -1,6 +1,6 @@
 import {
   ComposedChart, LineChart, AreaChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-  ReferenceLine, ResponsiveContainer,
+  ReferenceLine, ResponsiveContainer, BarChart, Bar,
 } from 'recharts';
 
 const SYSTEM = 'var(--color-data-categorical-green)';
@@ -86,6 +86,41 @@ export function Sparkline({curve, field, domain}) {
         <YAxis hide domain={domain} />
         <Line dataKey={field} stroke={SYSTEM} strokeWidth={1.5} dot={false} isAnimationActive={false} />
       </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function ReplayChart({days, index}) {
+  const shown = days.map((row, at) => (at <= index ? row : {date: row.date}));
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <LineChart data={shown} margin={{top: 8, right: 12, left: 0, bottom: 0}}>
+        <CartesianGrid vertical={false} stroke="var(--color-border)" />
+        <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={false} minTickGap={70} />
+        <YAxis tick={AXIS} tickLine={false} axisLine={false} width={48} domain={[8.5, 10.5]} ticks={[8.5, 9, 9.5, 10, 10.5]}
+          allowDataOverflow tickFormatter={value => `${value}L`} />
+        <Line dataKey="nifty" stroke={OTHERS[0].color} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+        <Line dataKey="system" stroke={SYSTEM} strokeWidth={3} dot={false} isAnimationActive={false} />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function FactorBars({rows}) {
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{top: 8, right: 16, left: 0, bottom: 0}}>
+        <CartesianGrid horizontal={false} stroke="var(--color-border)" />
+        <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false}
+          tickFormatter={value => `${value > 0 ? '+' : ''}${value}`} />
+        <YAxis type="category" dataKey="factor" tick={AXIS} tickLine={false} axisLine={false} width={130} />
+        <Tooltip contentStyle={TIP} cursor={{fill: 'var(--color-border)', fillOpacity: 0.3}}
+          formatter={value => `${value > 0 ? '+' : ''}${value.toFixed(1)} points`} />
+        <Legend />
+        <ReferenceLine x={0} stroke="var(--color-text-secondary)" />
+        <Bar dataKey="on" name="Loss limits on" fill={SYSTEM} isAnimationActive={false} />
+        <Bar dataKey="off" name="Loss limits off" fill={OTHERS[1].color} isAnimationActive={false} />
+      </BarChart>
     </ResponsiveContainer>
   );
 }

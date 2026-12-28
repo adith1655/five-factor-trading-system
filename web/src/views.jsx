@@ -13,7 +13,7 @@ import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {
   ArrowTrendingDownIcon, ChartBarIcon, ScaleIcon, ArrowDownCircleIcon, SparklesIcon, CheckCircleIcon,
 } from '@heroicons/react/24/outline';
-import {DrawdownChart, EquityChart, Sparkline} from './charts';
+import {DrawdownChart, EquityChart, FactorBars, Sparkline} from './charts';
 import {Panel, Stat, Stats, column, reasonColumn, signedColumn, statusColumn, tone} from './parts';
 import data from './data.json';
 
@@ -117,6 +117,15 @@ const RUN_COLUMNS = [
   column('run', 'Run'), signedColumn('total', 'Return'), column('drawdown', 'Drawdown'), column('trades', 'Trades'),
 ];
 
+function factorValue(runs) {
+  const [all, ...without] = runs;
+  const gap = (run, key) => Number((parseFloat(all[key]) - parseFloat(run[key])).toFixed(1));
+  return without.map(run => {
+    const name = run.run.replace('Without ', '');
+    return {factor: name[0].toUpperCase() + name.slice(1), on: gap(run, 'total'), off: gap(run, 'totalOff')};
+  });
+}
+
 export function Factors({period, focus}) {
   const luck = period.luck;
   return (
@@ -146,6 +155,10 @@ export function Factors({period, focus}) {
           </Card>
         ))}
       </Grid>
+      <Panel title="What each factor added to the return"
+        note={`${period.label}. Full system minus the run without that factor, in percentage points. Right of zero means it added return. The verdicts above also look at drawdown.`}>
+        <FactorBars rows={factorValue(period.runs)} />
+      </Panel>
       <Panel title="Remove one factor and rerun" note={period.label}>
         <Table data={period.runs} idKey="run" columns={[
           ...RUN_COLUMNS, signedColumn('totalOff', 'Return, limits off'),
