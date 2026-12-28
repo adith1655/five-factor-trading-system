@@ -97,3 +97,5 @@ At the user's request AI replaced the blue accent with an emerald, amber and vio
 AI drew three UI directions. The user picked the verdict-first landing page plus the decision screen, and AI built them.
 
 The user shared a friend's site as a UI reference. AI took two ideas, a day-by-day replay and factor contribution bars, and built them from this project's own data with its own design and wording.
+
+AI re-recorded the demo video with the new design and replay, with five new ElevenLabs voice lines.

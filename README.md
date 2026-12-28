@@ -14,7 +14,7 @@ Dumroo Hackathon 2026, Problem 1. A long-only NSE stock system that weighs five 
 
 ## Watch the demo
 
-1 minute 44 seconds. Click the picture to open the video. It was recorded before the project was named PENTALGO and redesigned, so the screens differ from the live site.
+1 minute 57 seconds. Click the picture to open the video.
 
 <a href="docs/demo.mp4"><img src="docs/screenshots/video.png" alt="Play the demo video" width="100%"></a>
 
